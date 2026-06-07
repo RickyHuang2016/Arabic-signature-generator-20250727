@@ -57,56 +57,13 @@
     }
   </style>
 
-  <!-- Load fonts -->
-  <style>
-    @font-face {
-      font-family: 'NotoNaskhArabic';
-      src: url('https://cdn.shopify.com/s/files/1/0675/7698/7937/files/NotoNaskhArabic-Regular.woff2?v=1753624745') format('woff2');
-    }
-    @font-face {
-      font-family: 'Harmattan';
-      src: url('https://cdn.shopify.com/s/files/1/0675/7698/7937/files/Harmattan-Regular.woff2?v=1753624745') format('woff2');
-    }
-    @font-face {
-      font-family: 'ElMessiri';
-      src: url('https://cdn.shopify.com/s/files/1/0675/7698/7937/files/ElMessiri-Regular.woff2?v=1753624745') format('woff2');
-    }
-    @font-face {
-      font-family: 'ReemKufiFun';
-      src: url('https://cdn.shopify.com/s/files/1/0675/7698/7937/files/ReemKufiFun-Regular.woff2?v=1753624745') format('woff2');
-    }
-    @font-face {
-      font-family: 'Mada';
-      src: url('https://cdn.shopify.com/s/files/1/0675/7698/7937/files/Mada-Regular.woff2?v=1753624703') format('woff2');
-    }
-    @font-face {
-      font-family: 'Tajawal';
-      src: url('https://cdn.shopify.com/s/files/1/0675/7698/7937/files/Tajawal-Regular.woff2?v=1753624702') format('woff2');
-    }
-    @font-face {
-      font-family: 'Amiri';
-      src: url('https://cdn.shopify.com/s/files/1/0675/7698/7937/files/Amiri-Regular.woff2?v=1753586413') format('woff2');
-    }
-    @font-face {
-      font-family: 'ScheherazadeNew';
-      src: url('https://cdn.shopify.com/s/files/1/0675/7698/7937/files/ScheherazadeNew-Regular.woff2?v=1753586413') format('woff2');
-    }
-  </style>
+  <style id="font-faces"></style>
 </head>
 <body>
   <h1>Arabic Signature Generator</h1>
   <input type="text" id="nameInput" placeholder="Type your Arabic name here">
   <br>
-  <select id="fontSelect">
-    <option value="NotoNaskhArabic">Noto Naskh Arabic</option>
-    <option value="Harmattan">Harmattan</option>
-    <option value="ElMessiri">El Messiri</option>
-    <option value="ReemKufiFun">Reem Kufi Fun</option>
-    <option value="Mada">Mada</option>
-    <option value="Tajawal">Tajawal</option>
-    <option value="Amiri">Amiri</option>
-    <option value="ScheherazadeNew">Scheherazade New</option>
-  </select>
+  <select id="fontSelect"></select>
 
   <div id="signature-preview">
     <div id="signature-text">التوقيع</div>
@@ -116,25 +73,52 @@
   <a class="button-custom" href="https://clocore.com/products/custom-portable-handwritten-authorised-signatory-stamp-signature-seal-self-inking-clear-impression-thousands-of-uses-with-one-ink-refill" target="_blank">Customize Signature Stamp</a>
 
   <script>
+    const FONTS = [
+      { family: "NotoNaskhArabic", label: "Noto Naskh Arabic",  url: "https://cdn.shopify.com/s/files/1/0675/7698/7937/files/NotoNaskhArabic-Regular.woff2?v=1753624745" },
+      { family: "Harmattan",       label: "Harmattan",           url: "https://cdn.shopify.com/s/files/1/0675/7698/7937/files/Harmattan-Regular.woff2?v=1753624745" },
+      { family: "ElMessiri",       label: "El Messiri",          url: "https://cdn.shopify.com/s/files/1/0675/7698/7937/files/ElMessiri-Regular.woff2?v=1753624745" },
+      { family: "ReemKufiFun",     label: "Reem Kufi Fun",       url: "https://cdn.shopify.com/s/files/1/0675/7698/7937/files/ReemKufiFun-Regular.woff2?v=1753624745" },
+      { family: "Mada",            label: "Mada",                url: "https://cdn.shopify.com/s/files/1/0675/7698/7937/files/Mada-Regular.woff2?v=1753624703" },
+      { family: "Tajawal",         label: "Tajawal",             url: "https://cdn.shopify.com/s/files/1/0675/7698/7937/files/Tajawal-Regular.woff2?v=1753624702" },
+      { family: "Amiri",           label: "Amiri",               url: "https://cdn.shopify.com/s/files/1/0675/7698/7937/files/Amiri-Regular.woff2?v=1753586413" },
+      { family: "ScheherazadeNew", label: "Scheherazade New",    url: "https://cdn.shopify.com/s/files/1/0675/7698/7937/files/ScheherazadeNew-Regular.woff2?v=1753586413" },
+    ];
+
+    function generateFontFaceCSS(fonts) {
+      return fonts.map(f =>
+        `@font-face { font-family: '${f.family}'; src: url('${f.url}') format('woff2'); }`
+      ).join("\n");
+    }
+
+    function populateFontSelect(selectEl, fonts) {
+      fonts.forEach(f => {
+        const opt = document.createElement("option");
+        opt.value = f.family;
+        opt.textContent = f.label;
+        selectEl.appendChild(opt);
+      });
+    }
+
     const nameInput = document.getElementById("nameInput");
     const fontSelect = document.getElementById("fontSelect");
     const signatureText = document.getElementById("signature-text");
+    const signaturePreview = document.getElementById("signature-preview");
+
+    document.getElementById("font-faces").textContent = generateFontFaceCSS(FONTS);
+    populateFontSelect(fontSelect, FONTS);
 
     function updateSignature() {
-      const name = nameInput.value;
-      const font = fontSelect.value;
-      signatureText.textContent = name || "التوقيع";
-      signatureText.style.fontFamily = font;
+      signatureText.textContent = nameInput.value || "التوقيع";
+      signatureText.style.fontFamily = fontSelect.value;
     }
 
     nameInput.addEventListener("input", updateSignature);
     fontSelect.addEventListener("change", updateSignature);
 
     function downloadSignature() {
-      const preview = document.getElementById("signature-preview");
-      html2canvas(preview).then(canvas => {
-        const link = document.createElement('a');
-        link.download = 'arabic-signature.png';
+      html2canvas(signaturePreview).then(canvas => {
+        const link = document.createElement("a");
+        link.download = "arabic-signature.png";
         link.href = canvas.toDataURL();
         link.click();
       });
