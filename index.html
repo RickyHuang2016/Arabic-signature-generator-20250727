@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src https://cdn.shopify.com; img-src 'self' data:; connect-src 'none';">
   <title>Arabic Signature Generator</title>
   <style>
     body {
@@ -113,18 +114,27 @@
   </div>
 
   <button class="button-download" onclick="downloadSignature()">Download Signature</button>
-  <a class="button-custom" href="https://clocore.com/products/custom-portable-handwritten-authorised-signatory-stamp-signature-seal-self-inking-clear-impression-thousands-of-uses-with-one-ink-refill" target="_blank">Customize Signature Stamp</a>
+  <a class="button-custom" href="https://clocore.com/products/custom-portable-handwritten-authorised-signatory-stamp-signature-seal-self-inking-clear-impression-thousands-of-uses-with-one-ink-refill" target="_blank" rel="noopener noreferrer">Customize Signature Stamp</a>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
 
   <script>
     const nameInput = document.getElementById("nameInput");
     const fontSelect = document.getElementById("fontSelect");
     const signatureText = document.getElementById("signature-text");
 
+    const ALLOWED_FONTS = new Set([
+      'NotoNaskhArabic', 'Harmattan', 'ElMessiri', 'ReemKufiFun',
+      'Mada', 'Tajawal', 'Amiri', 'ScheherazadeNew'
+    ]);
+
     function updateSignature() {
-      const name = nameInput.value;
+      const name = nameInput.value.slice(0, 200);
       const font = fontSelect.value;
       signatureText.textContent = name || "التوقيع";
-      signatureText.style.fontFamily = font;
+      if (ALLOWED_FONTS.has(font)) {
+        signatureText.style.fontFamily = font;
+      }
     }
 
     nameInput.addEventListener("input", updateSignature);
@@ -140,7 +150,5 @@
       });
     }
   </script>
-
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 </body>
 </html>
