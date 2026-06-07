@@ -55,6 +55,28 @@
     .button-custom:hover {
       background-color: #1e7e34;
     }
+    .error-banner {
+      display: none;
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+      border-radius: 6px;
+      padding: 12px 20px;
+      margin: 15px auto;
+      max-width: 500px;
+      font-size: 14px;
+    }
+    .font-warning {
+      display: none;
+      color: #856404;
+      background-color: #fff3cd;
+      border: 1px solid #ffeeba;
+      border-radius: 6px;
+      padding: 8px 16px;
+      margin: 10px auto;
+      max-width: 500px;
+      font-size: 13px;
+    }
   </style>
 
   <!-- Load fonts -->
@@ -108,6 +130,9 @@
     <option value="ScheherazadeNew">Scheherazade New</option>
   </select>
 
+  <div id="error-banner" class="error-banner" role="alert"></div>
+  <div id="font-warning" class="font-warning" role="status"></div>
+
   <div id="signature-preview">
     <div id="signature-text">التوقيع</div>
   </div>
@@ -115,32 +140,91 @@
   <button class="button-download" onclick="downloadSignature()">Download Signature</button>
   <a class="button-custom" href="https://clocore.com/products/custom-portable-handwritten-authorised-signatory-stamp-signature-seal-self-inking-clear-impression-thousands-of-uses-with-one-ink-refill" target="_blank">Customize Signature Stamp</a>
 
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
   <script>
-    const nameInput = document.getElementById("nameInput");
-    const fontSelect = document.getElementById("fontSelect");
-    const signatureText = document.getElementById("signature-text");
+    function showError(message) {
+      var banner = document.getElementById("error-banner");
+      if (banner) {
+        banner.textContent = message;
+        banner.style.display = "block";
+        setTimeout(function() { banner.style.display = "none"; }, 6000);
+      }
+    }
+
+    function showFontWarning(message) {
+      var warning = document.getElementById("font-warning");
+      if (warning) {
+        warning.textContent = message;
+        warning.style.display = "block";
+      }
+    }
+
+    var nameInput = document.getElementById("nameInput");
+    var fontSelect = document.getElementById("fontSelect");
+    var signatureText = document.getElementById("signature-text");
+
+    if (!nameInput || !fontSelect || !signatureText) {
+      showError("Page failed to initialize — required elements are missing. Please reload.");
+    }
 
     function updateSignature() {
-      const name = nameInput.value;
-      const font = fontSelect.value;
+      if (!nameInput || !signatureText || !fontSelect) return;
+      var name = nameInput.value;
+      var font = fontSelect.value;
       signatureText.textContent = name || "التوقيع";
       signatureText.style.fontFamily = font;
     }
 
-    nameInput.addEventListener("input", updateSignature);
-    fontSelect.addEventListener("change", updateSignature);
+    if (nameInput) nameInput.addEventListener("input", updateSignature);
+    if (fontSelect) fontSelect.addEventListener("change", updateSignature);
 
     function downloadSignature() {
-      const preview = document.getElementById("signature-preview");
-      html2canvas(preview).then(canvas => {
-        const link = document.createElement('a');
-        link.download = 'arabic-signature.png';
-        link.href = canvas.toDataURL();
-        link.click();
+      if (typeof html2canvas === "undefined") {
+        showError("Download library is still loading. Please wait a moment and try again.");
+        return;
+      }
+
+      var preview = document.getElementById("signature-preview");
+      if (!preview) {
+        showError("Cannot find the signature preview element.");
+        return;
+      }
+
+      html2canvas(preview).then(function(canvas) {
+        try {
+          var link = document.createElement("a");
+          link.download = "arabic-signature.png";
+          link.href = canvas.toDataURL();
+          link.click();
+        } catch (err) {
+          showError("Failed to export the signature image: " + err.message);
+        }
+      }).catch(function(err) {
+        showError("Failed to render the signature: " + err.message);
+      });
+    }
+
+    // Check that each declared font actually loaded
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function() {
+        var fontNames = [
+          "NotoNaskhArabic", "Harmattan", "ElMessiri", "ReemKufiFun",
+          "Mada", "Tajawal", "Amiri", "ScheherazadeNew"
+        ];
+        var failed = [];
+        fontNames.forEach(function(name) {
+          if (!document.fonts.check("48px '" + name + "'")) {
+            failed.push(name);
+          }
+        });
+        if (failed.length > 0) {
+          showFontWarning("Some fonts failed to load: " + failed.join(", ") + ". A fallback font will be used.");
+        }
+      }).catch(function(err) {
+        showFontWarning("Could not verify font loading: " + err.message);
       });
     }
   </script>
-
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 </body>
 </html>
