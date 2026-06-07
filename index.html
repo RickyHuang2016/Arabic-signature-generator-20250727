@@ -112,35 +112,10 @@
     <div id="signature-text">التوقيع</div>
   </div>
 
-  <button class="button-download" onclick="downloadSignature()">Download Signature</button>
+  <button class="button-download">Download Signature</button>
   <a class="button-custom" href="https://clocore.com/products/custom-portable-handwritten-authorised-signatory-stamp-signature-seal-self-inking-clear-impression-thousands-of-uses-with-one-ink-refill" target="_blank">Customize Signature Stamp</a>
 
-  <script>
-    const nameInput = document.getElementById("nameInput");
-    const fontSelect = document.getElementById("fontSelect");
-    const signatureText = document.getElementById("signature-text");
-
-    function updateSignature() {
-      const name = nameInput.value;
-      const font = fontSelect.value;
-      signatureText.textContent = name || "التوقيع";
-      signatureText.style.fontFamily = font;
-    }
-
-    nameInput.addEventListener("input", updateSignature);
-    fontSelect.addEventListener("change", updateSignature);
-
-    function downloadSignature() {
-      const preview = document.getElementById("signature-preview");
-      html2canvas(preview).then(canvas => {
-        const link = document.createElement('a');
-        link.download = 'arabic-signature.png';
-        link.href = canvas.toDataURL();
-        link.click();
-      });
-    }
-  </script>
-
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="signature.js"></script>
 </body>
 </html>
